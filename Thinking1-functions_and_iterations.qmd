@@ -1,0 +1,300 @@
+---
+title: "Thinking1-functions_and_iteration"
+format: pdf
+editor: visual
+---
+
+# 1. Functions
+
+partner = Ben Schoffstall
+
+To create a function: my.function \<-
+
+Creating function "add_one"
+
+```{r}
+#creeating function, x will be input
+add_one <- function(x){
+  output <- x + 1 #adding 1 to x
+  return(output) #printing output
+}
+```
+
+Using function
+
+```{r}
+add_one(x = 10)
+```
+
+Adding in second argument
+
+```{r}
+add_together <- function(x, y){
+  output <- x + y
+  return (output)
+}
+```
+
+### Q1.1 Feed our new function two numbers
+
+```{r}
+add_together(x = 3, y = 5)
+```
+
+### Q1.2 Feed our new function a number and a character string
+
+```{r eval=FALSE}
+add_together(x = 3, y = "five")
+```
+
+Error code: Error in x + y : non-numeric argument to binary operator
+
+We think this means that R does not recognize five written out instead of the number 5.
+
+### Q1.3 Create your own function!
+
+```{r}
+math_time <- function(x, y, z){
+  output <- ((x - y)^2) / z
+  return (output)
+}
+```
+
+```{r}
+math_time(x = 5, y = 2, z = 9)
+```
+
+## Working with vectors as input
+
+Converting lbs to kg
+
+```{r}
+lbs_to_kg <- function(weights){
+  output <- weights*0.454
+  return(output)
+}
+```
+
+Vector of bison weights
+
+```{r}
+bison <- c(1000, 800, 1200, 1400)
+```
+
+Feeding into function
+
+```{r}
+lbs_to_kg(weights = bison)
+```
+
+### Q1.4 Calculate deviation from a mean
+
+```{r}
+deviation <- function(weights){
+  output <- weights - mean (weights)#calculates length of vector
+  return(output)
+}
+```
+
+```{r}
+deviation(weights = bison)
+```
+
+# 2. Iteration
+
+Across() function
+
+```{r}
+head(iris) #looking at first 6 rows of dataset
+```
+
+### Q2.1: What are the units that the sepal and petal columns are measured in?
+
+```{r}
+?iris
+```
+
+The measurements are in cm
+
+```{r}
+#install.packages("tidyverse")
+library("tidyverse")
+```
+
+```{r}
+iris %>%
+  group_by(Species) %>% 
+  summarize(across(.cols = c(Sepal.Length, Sepal.Width, Petal.Length, Petal.Width), 
+                   .fns = mean)) #.cols tells R which columns to use and .fns tells #R what to d with each value
+```
+
+```{r}
+iris %>%
+  group_by(Species) %>% 
+  summarize(across(.cols = Sepal.Length:Petal.Width, 
+                   .fns = mean))
+```
+
+Selection techniques
+
+```{r}
+iris %>%
+  group_by(Species) %>% 
+  summarize(across(.cols = everything(), 
+                   .fns = mean)) #selects everything from non grouping column
+```
+
+### Q2.2 Summarize to calculate the median across all columns
+
+```{r}
+library(here)
+iris %>%
+  group_by(Species) %>% 
+  summarize(across(.cols = everything(), 
+                   .fns = median))
+
+```
+
+### Q2.3 Summarize to calculate the mean across all numeric columns in the cereal data
+
+```{r}
+
+cereal <-read.csv("data/cereal.csv")
+
+ cereal%>%
+   group_by(mfr) %>% 
+   summarize(across(.cols = where(is.numeric), 
+                   .fns = mean))
+```
+
+For Loops
+
+```{r}
+for (i in 1:5) {
+  print(i)
+}
+
+i<- 1
+print(i)
+
+for (i in 1:5) {
+  print(i*2)
+}
+```
+
+### Q2.4 Create a for loop that iterates from 1 to 10 and squares the value of the index `i`
+
+```{r}
+for (i in 1:10) {
+  print(i^2) 
+  
+}
+```
+
+Simulate data using for loop
+
+```{r}
+N0= 100
+years= 20
+N= vector(length= years)
+N[1] = N0
+
+labmda= 1.2
+
+print(N)
+
+
+```
+
+```{r}
+lambda=1.2
+for(t in 2:20) {
+  N[t]= N[t-1] * lambda
+}
+
+print(N)
+```
+
+```{r}
+#making a dataframe to make a plot
+popn_data <- tibble(years = 1:years,
+                    popn = N)
+```
+
+```{r}
+#making a plot
+popn_data %>% 
+  ggplot(aes(x = years, y = popn)) +
+  geom_point()
+```
+
+### Q2.5a Rerun the for loop with the following parameters:
+
+```{r}
+
+N0= 300
+years= 50
+N= vector(length= years)
+N[1] = N0
+
+lambda= 0.95
+for(t in 2:years) {
+  N[t]= N[t-1] * lambda
+}
+
+```
+
+### Q2.5b Plot the data and interpret
+
+```{r}
+popn_data <- tibble(years = 1:years,
+                    popn = N)
+```
+
+```{r}
+popn_data %>% 
+  ggplot(aes(x = years, y = popn)) +
+  geom_point()
+```
+
+This graph shows that as time goes on the population is decreasing exponentially.
+
+### Loop through data frames
+
+### Q2.6 Which do you prefer?
+
+I prefer the across function because it makes more sense to me. I feel that I can more clearly see what columns it's operating on and what it's telling it to do.
+
+### Q2.7 Annotate this code with what you think it’s doing
+
+```{r}
+# Store a vector of unique species names from the Species column of Iris
+spp_names <- unique(iris$Species)
+
+# looking for unique iris species, loop over values from 1 to the number of species
+for (i in 1:length(spp_names)) {
+  # filtering iris data
+  filt_data <- iris %>% 
+    
+    # filtering data further, where species is equal to spp_names[i], to one species
+    filter(Species == spp_names[i])
+  
+  # creating a plot
+  plot <- filt_data %>% 
+    # setting x axis as petal length and y axis as petal width
+    ggplot(aes(x = Petal.Length,
+               y = Petal.Width)) +
+    # makes scatterplot; puts points
+    geom_point() +
+    # making a line
+    geom_smooth(method = "lm") +
+    # sets limits for x and y
+    lims(x = c(0,8),
+         y = c(0,3)) +
+    # makes title for plot
+    ggtitle(paste("Species:", spp_names[i]))
+  
+  # displays the plot
+  print(plot)
+}
+```
